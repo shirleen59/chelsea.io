@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus Bank IMS | Secure Personal Banking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fc 0%, #dbe6f2 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* main banking container */
+        .bank-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255,255,255,0.45);
+            backdrop-filter: blur(1px);
+            border-radius: 3rem;
+            padding: 1.8rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.6);
+        }
+
+        /* header + branding */
+        .bank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid rgba(0, 32, 64, 0.15);
+        }
+        .brand h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0A2E4D, #1B5A7A);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .brand p {
+            color: #2c5a74;
+            font-weight: 500;
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+        .digital-badge {
+            background: #0f2c3bcc;
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Auth Overlay & Modals */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .auth-modal {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .auth-modal h2 {
+            color: #0F2F44;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+        .auth-modal .sub {
+            color: #6b8da8;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+        .auth-input-group {
+            margin-bottom: 1.2rem;
+        }
+        .auth-input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f516e;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
+        .auth-input-group input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #cbdde6;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .auth-input-group input:focus {
+            outline: none;
+            border-color: #1F6E8C;
+            box-shadow: 0 0 0 2px #1F6E8C30;
+        }
+        .auth-btn {
+            background: #1F6E8C;
+            width: 100%;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            transition: 0.2s;
+        }
+        .auth-btn:hover {
+            background: #0e5a75;
+            transform: scale(0.98);
+        }
+        .auth-error {
+            color: #c44536;
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Dashboard grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.8rem;
+        }
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+        .balance-card {
+            background: linear-gradient(125deg, #0F2F44 0%, #123e58 100%);
+            border-radius: 2rem;
+            padding: 1.6rem 2rem;
+            color: white;
+            box-shadow: 0 20px 30px -10px rgba(0,20,40,0.3);
+        }
+        .balance-label {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+        .balance-amount {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 0.5rem 0 0.3rem;
+            letter-spacing: -1px;
+        }
+        .personal-info {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.15);
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+        }
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .action-btn {
+            background: white;
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            flex: 1 0 auto;
+            justify-content: center;
+            color: #0F2F44;
+        }
+        .action-btn.primary {
+            background: #1F6E8C;
+            color: white;
+            box-shadow: 0 8px 18px -6px #1F6E8C60;
+        }
+        .action-btn.secondary {
+            background: #eef3fc;
+            border: 1px solid #cbdde9;
+        }
+        .section-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0a2e3f;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            border-left: 4px solid #1F6E8C;
+            padding-left: 0.9rem;
+        }
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 0.7rem;
+            border-bottom: 1px solid #e2edf2;
+        }
+        .transaction-desc {
+            font-weight: 600;
+            color: #1d4e6e;
+        }
+        .transaction-date {
+            font-size: 0.7rem;
+            color: #6b8da8;
+            margin-top: 0.2rem;
+        }
+        .transaction-amount {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .amount-positive { color: #1f8a4c; }
+        .amount-negative { color: #c44536; }
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+        .form-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+            color: #1f516e;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        .input-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #4d6a7e;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid #cbdde6;
+            font-size: 0.9rem;
+        }
+        .submit-btn {
+            background: #1F6E8C;
+            width: 100%;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+        }
+        .error-msg {
+            color: #c23b22;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        .success-msg {
+            color: #1f8a4c;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        @media (max-width: 780px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .balance-amount { font-size: 2.4rem; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #4a6f86;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bank-container" id="bankApp">
+    <div class="bank-header">
+        <div class="brand">
+            <h1>🔐 NEXUS BANK IMS</h1>
+            <p>Secure Personal Banking • ID & Password Protected</p>
+        </div>
+        <div class="digital-badge" id="logoutButtonContainer">
+            <button class="logout-btn" id="logoutBtn" style="display: none;">🚪 Sign Out</button>
+        </div>
+    </div>
+
+    <div id="dashboardContent" style="display: none;">
+        <!-- Dashboard (shown after login) -->
+        <div class="dashboard">
+            <div class="main-panel">
+                <div class="balance-card">
+                    <div class="balance-label">TOTAL BALANCE (USD)</div>
+                    <div class="balance-amount" id="displayBalance">$0.00</div>
+                    <div class="personal-info" id="personalDetailsPanel">
+                        <!-- dynamic personal details -->
+                    </div>
+                    <div class="account-number" id="accountNumberDisplay">•••• 4782</div>
+                </div>
+
+                <div class="actions-row">
+                    <button class="action-btn secondary" id="quickDepositBtn">💰 +$50</button>
+                    <button class="action-btn secondary" id="quickWithdrawBtn">💸 -$20</button>
+                    <button class="action-btn primary" id="resetAccountBtn">⟳ Reset Demo</button>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">📋 Transaction History</div>
+                    <div class="transactions-list" id="transactionList"></div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="form-card">
+                    <div class="form-title">✈️ Send Money</div>
+                    <div class="input-group">
+                        <label>Recipient (name/account)</label>
+                        <input type="text" id="recipientName" placeholder="e.g., Alex Johnson">
+                    </div>
+                    <div class="input-group">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="sendAmount" placeholder="0.00" step="0.01" min="0.01">
+                    </div>
+                    <button class="submit-btn" id="sendMoneyBtn">💸 Send Transfer</button>
+                    <div id="sendFeedback" class="error-msg"></div>
+                </div>
+
+                <div class="form-card">
+                    <div class="form-title">🏦 Manage Funds</div>
+                    <div class="input-group">
+                        <label>Transaction Type</label>
+                        <select id="txnType">
+                            <option value="deposit">💵 Deposit</option>
+                            <option value="withdraw">💳 Withdraw</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="manualAmount" placeholder="0.00" step="0.01" min="0.01">
+                    </div>
+                    <button class="submit-btn" id="executeTxnBtn">✅ Execute Transaction</button>
+                    <div id="manualFeedback" class="error-msg"></div>
+                    <hr style="margin: 1rem 0;">
+                    <div style="font-size:0.7rem; text-align:center;">🔒 End-to-end encrypted session</div>
+                </div>
+            </div>
+        </div>
+        <footer>Nexus Bank IMS — Personal banking with ID verification. All transactions secure.</footer>
+    </div>
+</div>
+
+<script>
+    // ---------- BANK STATE WITH PERSONAL DETAILS ----------
+    // Pre-registered user with ID number and password
+    const VALID_ID = "19840512-7890";
+    const VALID_PASSWORD = "Nexus2025";
+    
+    // Customer personal details
+    let activeUser = {
+        fullName: "Daniel K. Mwangi",
+        idNumber: "19840512-7890",
+        email: "daniel.mwangi@nexusbank.com",
+        phone: "+254 712 345 678",
+        accountNumber: "NEX•4782•01",
+        balance: 2489.75,
+        transactions: []
+    };
+
+    let isAuthenticated = false;
+
+    // Helper: format currency
+    function formatUSD(value) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(value);
+    }
+
+    // Add transaction record
+    function addTransactionRecord(type, amount, description, isCreditToBalance) {
+        const dateNow = new Date();
+        const formattedDate = `${dateNow.toLocaleDateString('en-US')} ${dateNow.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+        const isPositive = isCreditToBalance;
+        const displayAmount = isPositive ? `+${formatUSD(amount)}` : `-${formatUSD(amount)}`;
+        const transaction = {
+            id: Date.now() + Math.random() * 10000,
+            type: type,
+            rawAmount: amount,
+            displayAmount: displayAmount,
+            description: description,
+            date: formattedDate,
+            isPositive: isPositive
+        };
+        activeUser.transactions.unshift(transaction);
+        if (activeUser.transactions.length > 30) activeUser.transactions.pop();
+    }
+
+    // Core balance change
+    function applyBalanceChange(amountDelta, transactionType, description, isCreditToBalance) {
+        if (amountDelta <= 0) {
+            return { success: false, message: "Amount must be greater than zero." };
+        }
+        let finalDelta = isCreditToBalance ? amountDelta : -amountDelta;
+        let newBalance = activeUser.balance + finalDelta;
+        if (newBalance < 0) {
+            return { success: false, message: "Insufficient funds. Transaction declined." };
+        }
+        activeUser.balance = newBalance;
+        addTransactionRecord(transactionType, amountDelta, description, isCreditToBalance);
+        return { success: true, message: "Transaction successful.", newBalance: activeUser.balance };
+    }
+
+    function depositFunds(amount, source = "Manual deposit") {
+        if (isNaN(amount) || amount <= 0) return { success: false, message: "Enter a valid positive amount." };
+        return applyBalanceChange(amount, 'deposit', source, true);
+    }
+
+    function withdrawFunds(amount, source = "Cash withdrawal") {
+        if (isNaN(amount) || amount <= 0) return { success: false, message: "Enter a valid positive amount." };
+        return applyBalanceChange(amount, 'withdraw', source, false);
+    }
+
+    function sendMoney(recipient, amount) {
+        if (!recipient || recipient.trim() === "") return { success: false, message: "Please specify a recipient." };
+        if (isNaN(amount) || amount <= 0) return { success: false, message: "Amount must be greater than 0." };
+        const result = applyBalanceChange(amount, 'send', `Sent to ${recipient.trim()}`, false);
+        if (result.success) {
+            return { success: true, message: `$${amount.toFixed(2)} sent to ${recipient}.` };
+        }
+        return result;
+    }
+
+    function resetDemoAccount() {
+        activeUser.balance = 2489.75;
+        activeUser.transactions = [];
+        addTransactionRecord('deposit', 2489.75, '🏦 Account opened • Welcome to Nexus Bank', true);
+        addTransactionRecord('deposit', 750.00, '💼 Salary deposit', true);
+        addTransactionRecord('withdraw', 125.30, '🛒 Supermarket & Groceries', false);
+        addTransactionRecord('send', 200.00, 'Sent to Sarah Wanjiku', false);
+        addTransactionRecord('deposit', 300.00, '💻 Freelance Payment', true);
+        renderAllUI();
+    }
+
+    function renderAllUI() {
+        if (!isAuthenticated) return;
+        document.getElementById('displayBalance').innerText = formatUSD(activeUser.balance);
+        document.getElementById('accountNumberDisplay').innerText = activeUser.accountNumber;
+        
+        // Show personal details: ID, Name, Email
+        const personalPanel = document.getElementById('personalDetailsPanel');
+        personalPanel.innerHTML = `
+            <span>👤 ${escapeHtml(activeUser.fullName)}</span>
+            <span>🆔 ID: ${escapeHtml(activeUser.idNumber)}</span>
+            <span>📧 ${escapeHtml(activeUser.email)}</span>
+            <span>📞 ${escapeHtml(activeUser.phone)}</span>
+        `;
+        
+        const txnContainer = document.getElementById('transactionList');
+        if (!txnContainer) return;
+        if (activeUser.transactions.length === 0) {
+            txnContainer.innerHTML = `<div style="text-align:center; color:#8ca9bf; padding:2rem;">No transactions yet.</div>`;
+            return;
+        }
+        txnContainer.innerHTML = "";
+        activeUser.transactions.forEach(txn => {
+            const txnDiv = document.createElement('div');
+            txnDiv.className = 'transaction-item';
+            const amountClass = txn.isPositive ? 'amount-positive' : 'amount-negative';
+            txnDiv.innerHTML = `
+                <div class="transaction-left">
+                    <span class="transaction-desc">${escapeHtml(txn.description)}</span>
+                    <span class="transaction-date">${escapeHtml(txn.date)}</span>
+                </div>
+                <div class="transaction-amount ${amountClass}">${txn.displayAmount}</div>
+            `;
+            txnContainer.appendChild(txnDiv);
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function setFeedback(elementId, message, isError = true) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            el.innerText = message;
+            el.className = isError ? 'error-msg' : 'success-msg';
+            setTimeout(() => {
+                if (document.getElementById(elementId)?.innerText === message) {
+                    document.getElementById(elementId).innerText = '';
+                }
+            }, 3000);
+        }
+    }
+
+    function clearFeedbacks() {
+        const sendFb = document.getElementById('sendFeedback');
+        const manualFb = document.getElementById('manualFeedback');
+        if (sendFb) sendFb.innerText = '';
+        if (manualFb) manualFb.innerText = '';
+    }
+
+    // LOGIN / AUTH UI
+    function showLoginModal() {
+        const existingOverlay = document.getElementById('authOverlay');
+        if (existingOverlay) existingOverlay.remove();
+        
+        const overlay = document.createElement('div');
+        overlay.id = 'authOverlay';
+        overlay.className = 'auth-overlay';
+        overlay.innerHTML = `
+            <div class="auth-modal">
+                <h2>🔐 Secure Access</h2>
+                <div class="sub">Enter your credentials to access your account</div>
+                <div class="auth-input-group">
+                    <label>ID NUMBER (National ID)</label>
+                    <input type="text" id="loginId" placeholder="e.g., 19840512-7890" autocomplete="off">
+                </div>
+                <div class="auth-input-group">
+                    <label>PASSWORD</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <button class="auth-btn" id="loginSubmitBtn">➡️ Sign In</button>
+                <div id="loginErrorMsg" class="auth-error"></div>
+                <div style="margin-top: 1rem; font-size: 0.7rem; text-align: center; color: #6b8da8;">
+                    Demo: ID: 19840512-7890  |  Password: Nexus2025
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        
+        document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+            const enteredId = document.getElementById('loginId').value.trim();
+            const enteredPassword = document.getElementById('loginPassword').value;
+            
+            if (enteredId === VALID_ID && enteredPassword === VALID_PASSWORD) {
+                isAuthenticated = true;
+                initializeUserSession();
+                overlay.remove();
+                document.getElementById('dashboardContent').style.display = 'block';
+                document.getElementById('logoutBtn').style.display = 'inline-block';
+                renderAllUI();
+            } else {
+                const errorDiv = document.getElementById('loginErrorMsg');
+                errorDiv.innerText = '❌ Invalid ID Number or Password. Please try again.';
+            }
+        });
+        
+        // Allow Enter key
+        const handleEnter = (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('loginSubmitBtn').click();
+            }
+        };
+        document.getElementById('loginId').addEventListener('keypress', handleEnter);
+        document.getElementById('loginPassword').addEventListener('keypress', handleEnter);
+    }
+    
+    function initializeUserSession() {
+        // Populate user personal details and transaction history if fresh
+        if (activeUser.transactions.length === 0) {
+            activeUser.balance = 2489.75;
+            activeUser.transactions = [];
+            addTransactionRecord('deposit', 2489.75, '🏦 Account initialization', true);
+            addTransactionRecord('deposit', 750.00, '💰 Salary deposit (Aug 2025)', true);
+            addTransactionRecord('withdraw', 125.30, '🛒 Groceries & Supplies', false);
+            addTransactionRecord('send', 200.00, 'Sent to Sarah Wanjiku', false);
+            addTransactionRecord('deposit', 300.00, '💻 Web development payment', true);
+            addTransactionRecord('withdraw', 45.90, '☕ Coffee & Dining', false);
+        }
+        renderAllUI();
+    }
+    
+    function logout() {
+        isAuthenticated = false;
+        document.getElementById('dashboardContent').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+        // Clear any active transaction data for security (but keep state for next login)
+        // Show login modal again
+        showLoginModal();
+    }
+    
+    // Bind event listeners after DOM ready and after dashboard elements exist
+    function bindBankingEvents() {
+        const sendBtn = document.getElementById('sendMoneyBtn');
+        const recipientInput = document.getElementById('recipientName');
+        const sendAmountInput = document.getElementById('sendAmount');
+        const executeBtn = document.getElementById('executeTxnBtn');
+        const txnTypeSelect = document.getElementById('txnType');
+        const manualAmountInput = document.getElementById('manualAmount');
+        const quickDeposit = document.getElementById('quickDepositBtn');
+        const quickWithdraw = document.getElementById('quickWithdrawBtn');
+        const resetBtn = document.getElementById('resetAccountBtn');
+        
+        if (sendBtn) {
+            sendBtn.addEventListener('click', () => {
+                if (!isAuthenticated) return;
+                clearFeedbacks();
+                const recipient = recipientInput.value.trim();
+                let amount = parseFloat(sendAmountInput.value);
+                if (isNaN(amount)) amount = 0;
+                const result = sendMoney(recipient, amount);
+                if (result.success) {
+                    setFeedback('sendFeedback', result.message, false);
+                    recipientInput.value = '';
+                    sendAmountInput.value = '';
+                    renderAllUI();
+                } else {
+                    setFeedback('sendFeedback', result.message, true);
+                }
+            });
+        }
+        
+        if (executeBtn) {
+            executeBtn.addEventListener('click', () => {
+                if (!isAuthenticated) return;
+                clearFeedbacks();
+                const type = txnTypeSelect.value;
+                let amount = parseFloat(manualAmountInput.value);
+                if (isNaN(amount) || amount <= 0) {
+                    setFeedback('manualFeedback', "Please enter a valid amount greater than 0.", true);
+                    return;
+                }
+                let result;
+                if (type === 'deposit') {
+                    result = depositFunds(amount, "Manual deposit via portal");
+                } else {
+                    result = withdrawFunds(amount, "ATM / withdrawal request");
+                }
+                if (result.success) {
+                    setFeedback('manualFeedback', `✅ ${type === 'deposit' ? 'Deposited' : 'Withdrew'} ${formatUSD(amount)}. New balance: ${formatUSD(activeUser.balance)}`, false);
+                    manualAmountInput.value = '';
+                    renderAllUI();
+                } else {
+                    setFeedback('manualFeedback', result.message, true);
+                }
+            });
+        }
+        
+        if (quickDeposit) {
+            quickDeposit.addEventListener('click', () => {
+                if (!isAuthenticated) return;
+                clearFeedbacks();
+                const result = depositFunds(50, "⚡ Quick +$50 deposit");
+                if (result.success) {
+                    setFeedback('manualFeedback', "⚡ +$50 added instantly!", false);
+                    renderAllUI();
+                } else {
+                    setFeedback('manualFeedback', result.message, true);
+                }
+            });
+        }
+        
+        if (quickWithdraw) {
+            quickWithdraw.addEventListener('click', () => {
+                if (!isAuthenticated) return;
+                clearFeedbacks();
+                const result = withdrawFunds(20, "💸 Quick $20 withdrawal");
+                if (result.success) {
+                    setFeedback('manualFeedback', "💸 -$20 withdrawn successfully.", false);
+                    renderAllUI();
+                } else {
+                    setFeedback('manualFeedback', result.message, true);
+                }
+            });
+        }
+        
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                if (!isAuthenticated) return;
+                clearFeedbacks();
+                resetDemoAccount();
+                setFeedback('manualFeedback', "🔄 Account reset to $2,489.75 with clean history.", false);
+                renderAllUI();
+            });
+        }
+    }
+    
+    // Logout button
+    document.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'logoutBtn') {
+            logout();
+        }
+    });
+    
+    // Initialize on page load: show login, prepare dashboard hidden
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('dashboardContent').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+        showLoginModal();
+        bindBankingEvents();
+    });
+</script>
+</body>
+</html>
